@@ -2,9 +2,10 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { X, Award, CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
+import { X, Award, CheckCircle2, AlertTriangle, Loader2, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { savePerformanceReviewAction } from "@/actions/performance.actions";
+import { draftPerformanceFeedbackAction } from "@/actions/ai.actions";
 
 interface PerformanceReviewModalProps {
   isOpen: boolean;
@@ -33,10 +34,28 @@ export function PerformanceReviewModal({
   const [taskCompletionRate, setTaskCompletionRate] = useState<number>(initialScore);
   const [managerNotes, setManagerNotes] = useState<string>(initialNotes);
   const [isPending, startTransition] = useTransition();
+  const [isDraftingAi, startAiDraft] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
+
+  const handleAiDraft = () => {
+    setErrorMsg(null);
+    startAiDraft(async () => {
+      const res = await draftPerformanceFeedbackAction({
+        employeeId: targetEmployee.employeeId,
+        periodMonth,
+        periodYear,
+        taskCompletionRate: Number(taskCompletionRate),
+      });
+      if (!res.success) {
+        setErrorMsg(res.error);
+      } else {
+        setManagerNotes(res.data.draft);
+      }
+    });
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,9 +175,29 @@ export function PerformanceReviewModal({
 
             {/* Manager Notes Textarea */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-[#2B2D31] uppercase tracking-wider">
-                Catatan Kualitatif / Feedback Manajer
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-bold text-[#2B2D31] uppercase tracking-wider">
+                  Catatan Kualitatif / Feedback Manajer
+                </label>
+                <button
+                  type="button"
+                  onClick={handleAiDraft}
+                  disabled={isPending || isDraftingAi}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F4] hover:bg-[#EDEAE1] border border-[#E2DED3] text-[11px] font-semibold text-[#1B1C1E] transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  {isDraftingAi ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin text-[#C88E0B]" />
+                      <span>Menyusun...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3 h-3 text-[#C88E0B]" />
+                      <span>Susun dengan AI</span>
+                    </>
+                  )}
+                </button>
+              </div>
               <textarea
                 rows={4}
                 value={managerNotes}

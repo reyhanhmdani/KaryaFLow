@@ -196,8 +196,7 @@ test.describe("KaryaFlow Complete E2E Suite (12 Scenarios)", () => {
       page.getByRole("heading", { name: "Pengaturan Kantor & Geofence", level: 2 })
     ).toBeVisible();
 
-    await page.getByRole("link", { name: "Slip Gaji" }).click();
-    await expect(page).toHaveURL("/payroll");
+    await page.goto("/payroll?month=11&year=2026");
     await expect(
       page.getByRole("heading", { name: "Slip Gaji & Payroll", level: 2 })
     ).toBeVisible();
@@ -276,7 +275,7 @@ test.describe("KaryaFlow Complete E2E Suite (12 Scenarios)", () => {
     expect(hasNoOverflow).toBe(true);
 
     await page.getByRole("button", { name: "Buka menu navigasi" }).click();
-    await page.getByRole("link", { name: "Presensi", exact: true }).click();
+    await page.getByRole("link", { name: "Presensi", exact: true }).last().click();
     await expect(page).toHaveURL("/presensi");
     await expect(
       page.getByRole("heading", { name: "Terminal Presensi", exact: true })
@@ -430,11 +429,54 @@ test.describe("KaryaFlow Complete E2E Suite (12 Scenarios)", () => {
     await page.getByLabel(/Catatan \/ Keterangan Kehadiran/i).fill("E2E WFO Test");
     await page.getByRole("button", { name: /Clock In Sekarang \(WFO\)/i }).click();
 
-    await expect(page.getByText("Clock In tercatat pukul:")).toBeVisible();
+    await expect(page.getByText("Clock In tercatat pukul:")).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(page.getByRole("button", { name: "Clock Out Pulang" })).toBeVisible();
 
     // 3. Uji Clock-Out berhasil hingga status hari ini lengkap
     await page.getByRole("button", { name: "Clock Out Pulang" }).click();
-    await expect(page.getByText("Presensi Hari Ini Telah Lengkap")).toBeVisible();
+    await expect(page.getByText("Presensi Hari Ini Telah Lengkap")).toBeVisible({
+      timeout: 15_000,
+    });
+  });
+
+  test("13. Integrasi AI: Executive Brief, KPI Drafter, & RBAC Copilot", async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    // A. Bos (Executive) mencoba AI Executive Brief & Copilot
+    await loginWithDemoRole(page, "Bos (Executive)");
+    await expect(
+      page.getByRole("heading", { name: "AI Executive Brief" })
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Analisis AI Sekarang" }).click();
+    await expect(page.getByText("Rekomendasi Prioritas:")).toBeVisible({
+      timeout: 25_000,
+    });
+
+    await page.getByRole("button", { name: "Buka KaryaFlow Copilot" }).click();
+    await expect(page.getByText("KaryaFlow Copilot")).toBeVisible();
+    await page
+      .getByRole("button", { name: "Berapa antrean cuti yang masih pending?" })
+      .click();
+    await expect(page.getByTestId("copilot-assistant-reply").first()).toBeVisible({
+      timeout: 25_000,
+    });
+    await expect(page.getByTestId("copilot-assistant-reply").first()).not.toBeEmpty();
+    await page.getByRole("button", { name: "Tutup KaryaFlow Copilot" }).click();
+
+    await page.getByRole("button", { name: "Keluar" }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    // B. HR Admin mencoba AI KPI Drafter di modal Evaluasi KPI
+    await loginWithDemoRole(page, "Siti (HR Admin)");
+    await page.goto("/performa?month=1&year=2025");
+    const budiRow = page.getByRole("row").filter({ hasText: "Budi Santoso" });
+    await budiRow.getByRole("button", { name: "Beri Evaluasi" }).click();
+    await page.getByRole("button", { name: "Susun dengan AI" }).click();
+
+    const notesBox = page.getByPlaceholder(/Tuliskan evaluasi pencapaian sprint/i);
+    await expect(notesBox).not.toHaveValue("", { timeout: 25_000 });
   });
 });

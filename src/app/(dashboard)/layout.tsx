@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { formatIndonesianDate } from "@/lib/format";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
+import { AiCopilotWidget } from "@/components/modules/ai/AiCopilotWidget";
 
 export default async function DashboardLayout({
   children,
@@ -21,6 +22,7 @@ export default async function DashboardLayout({
           {children}
         </main>
       </div>
+      <AiCopilotWidget role={user.role} />
     </div>
   );
 }

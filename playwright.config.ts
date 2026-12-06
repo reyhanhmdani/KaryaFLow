@@ -8,7 +8,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://127.0.0.1:3000",
+    baseURL: "http://127.0.0.1:3010",
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -22,9 +22,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run start",
-    url: "http://127.0.0.1:3000/login",
-    reuseExistingServer: !process.env.CI,
+    command: "npx next start -p 3010",
+    url: "http://127.0.0.1:3010/login",
+    reuseExistingServer: false,
     timeout: 60_000,
   },
 });

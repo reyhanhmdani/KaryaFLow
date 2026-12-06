@@ -33,6 +33,7 @@ import {
 import { MetricRibbon } from "@/components/ui/MetricRibbon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { AiBriefCard } from "@/components/modules/ai/AiBriefCard";
 import { StaggerContainer, StaggerItem } from "@/components/ui/motion-primitives";
 
 export default async function DashboardPage() {
@@ -103,6 +104,11 @@ export default async function DashboardPage() {
               },
             ]}
           />
+        </StaggerItem>
+
+        {/* AI Executive Brief */}
+        <StaggerItem>
+          <AiBriefCard role={user.role} />
         </StaggerItem>
 
         {/* Kedisiplinan Absensi HR & Ketertiban Operasional HR */}
@@ -764,6 +770,11 @@ export default async function DashboardPage() {
             },
           ]}
         />
+      </StaggerItem>
+
+      {/* AI HR Operational Brief */}
+      <StaggerItem>
+        <AiBriefCard role={user.role} />
       </StaggerItem>
 
       {/* Asymmetric 12-Col Admin Grid */}
